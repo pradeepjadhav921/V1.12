@@ -1,0 +1,538 @@
+/* Column 1: Active (Busy) Tables */
+.main-container {
+    display: flex;
+    gap: 5px; /* Spacing between columns */
+  }
+  
+.active-table, .pending-table {
+    flex: 1; /* Equal width */
+    min-width: 200px; /* Minimum column width */
+    margin-top: 75px
+}
+
+.tables-container {
+    flex: 3; /* Wider middle column */
+}
+.status-badge {
+    font-size: 0.8em;
+    padding: 2px 6px;
+    margin-left: 8px;
+    border-radius: 10px;
+  }
+  
+  /* .active-table {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 0px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  } */
+  
+  .section-title {
+    font-size: 1.2rem;
+    color: #333;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eee;
+  }
+  
+  .active-tables-list,.pending-tables-list {
+    list-style-type: none; /* Remove default numbers */
+    padding: 0;
+    margin: 0;
+    counter-reset: table-counter; /* Initialize counter */
+  }
+  
+  .active-table-item, .pending-table-item {
+    counter-increment: table-counter; /* Increment counter */
+    padding: 2px 8px;
+    margin-bottom: 4px;
+    background: #dcdcdc;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  /* Custom numbered bullet */
+  .active-table-item::before,  .pending-table-item::before{
+    content: counter(table-counter) "."; /* Show counter */
+    font-weight: bold;
+    color: #555;
+    min-width: 0px;
+  }
+  
+  .active-table-item:hover,  .pending-table-item:hover {
+    background: #e9ecef;
+    transform: translateX(2px);
+  }
+  
+  /* Status indicator (optional) */
+  .active-table-item::after{
+    content: "Busy";
+    font-size: 0.75rem;
+    background: #ffe0e0;
+    color: #d32f2f;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: auto;
+  }
+
+  .pending-table-item::after {
+    content: attr(data-total);
+    font-size: 0.75rem;
+    background: #eeff7c;
+    color: #687100;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: auto;
+  }
+
+
+/* Column 1: Active (Busy) Tables */
+
+
+
+
+
+/* General container styling */
+.tables-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Align everything to the left */
+    justify-content: center;
+    padding: 0px;
+    font-family: Arial, sans-serif;
+    margin-top: 55px;
+    width: 100%;
+}
+
+.section {
+    border: rgb(183, 183, 183) 2px solid;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    margin-bottom: 10px;
+}
+
+/* Section title */
+.section-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: 10px 0 10px 10px;
+    color: #333;
+    text-align: left; /* Ensure section title aligns left */
+}
+
+/* Grid layout for tables */
+.tables-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr); /* Keep 6 columns per row */
+    gap: 7px;
+    justify-content: flex-start; /* Align the grid to the left */
+    max-width: 100%; /* Prevent unwanted extra spacing */
+    min-height: 100px; /* Maintain alignment even for fewer tables */
+    margin-left: 10px; /* Align the grid to the left */
+    margin-right: 10px; /* Align the grid to the left */
+}
+
+/* Table box */
+.table-box {
+    width: 80px;
+    height: 80px;
+    padding: 5px;
+    text-align: center;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease-in-out;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Hover effect */
+.table-box:hover {
+  transform: scale(1.04);
+  border: 2px solid #000000;
+}
+
+.table-box:focus {
+  transform: scale(1.06);
+  border: 2px solid #000000;
+}
+
+/* Free table style */
+.free {
+    background-color: #ecffe6;
+    color: #000000;
+    border: 2px solid #06cf0e;
+}
+
+/* Busy table style */
+.busy {
+    background-color: #fca4a4;
+    color: #000000;
+    border: 2px solid #ff0000;
+}
+
+.pending {
+    background-color: #ffff00;
+    color: #000000;
+    border: 2px solid #000000;
+}
+
+/* Reserved table style */
+.reserved {
+    background-color: #fff3cd;
+    color: #fcbd00;
+    border: 2px solid #ffca2a;
+}
+
+/* Table number */
+.table-number {
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+/* Table status */
+.table-status {
+    font-size: 0.8rem;
+    margin-top: 4px;
+}
+
+
+/* Search styles */
+.table-search-container {
+  position: relative;
+  padding: 10px 15px;
+  background: #f5f5f5;
+  border-bottom: 1px solid #ddd;
+  align-self: stretch; /* Make search container full width */
+}
+
+.table-search-input {
+  width: 95%;
+  padding: 10px 15px;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  font-size: 16px;
+  outline: none; /* Remove default browser outline */
+  transition: border-color 0.2s ease; /* Smooth transition */
+}
+
+.table-search-input:focus {
+  box-shadow: 0 0 0 3px rgb(0, 0, 0); /* Subtle glow effect */
+  border-width: 1px;
+}
+
+.search-results-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 15px;
+  right: 15px;
+  background: white;
+  border: 1px solid #ddd;
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.search-result-item {
+  padding: 10px 15px;
+  cursor: pointer;
+  border-bottom: 1px solid #eee;
+}
+
+.search-result-item:hover, .search-result-item.first-result {
+  background-color: #f0f0f0;
+}
+
+.search-result-item:last-child {
+  border-bottom: none;
+}
+
+.search-results-dropdown.no-results {
+  color: #666;
+  padding: 10px 15px;
+  font-style: italic;
+}
+
+/* Flex container for search and filter */
+.table-search-filter-container {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+/* Search input takes remaining space */
+.table-search-wrapper {
+  flex: 1;
+  position: relative;
+  width: 500px;
+}
+
+/* Compact filter dropdown styles */
+/* Update these styles */
+
+
+.dropdown-arrow {
+  margin-left: 5px;
+  font-size: 10px;
+  transition: transform 0.2s;
+}
+
+.dropdown-arrow.open {
+  transform: rotate(180deg);
+}
+
+
+
+.compact-section-filter {
+  width: 200px; /* Fixed width for the filter */
+}
+
+.filter-dropdown {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.filter-toggle {
+    display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #f8f9fa;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  padding: 8px 12px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+}
+
+.filter-toggle:hover {
+  background-color: #e9ecef;
+}
+
+.filter-dropdown-content {
+  display: none;
+  position: absolute;
+  right: 0;
+  background-color: white;
+  min-width: 200px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  z-index: 100;
+  padding: 10px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/* .filter-dropdown:hover {
+  display: block;
+} */
+
+
+.filter-dropdown-content.open , .filter-dropdown:hover{
+  display: block;
+}
+
+.dropdown-checkbox-label {
+  display: flex;
+  align-items: center;
+  padding: 0px;
+  cursor: pointer;
+}
+
+.dropdown-checkbox-label input {
+  margin-right: 8px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Responsive Adjustments */
+@media (max-width: 1024px) {
+
+
+/* Column 1: Active (Busy) Tables */
+  
+.active-table, .pending-table {
+    display: none;
+    flex: 1; /* Equal width */
+    min-width: 200px; /* Minimum column width */
+    margin-top: 65px
+}
+
+.tables-container {
+    flex: 3; /* Wider middle column */
+}
+.status-badge {
+    font-size: 0.8em;
+    padding: 2px 6px;
+    margin-left: 8px;
+    border-radius: 10px;
+  }
+  
+  .active-table {
+    border-radius: 8px;
+    padding: 0px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  .section-title {
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+  
+  .active-tables-list,.pending-tables-list {
+    padding: 0;
+    margin: 0;
+  }
+  
+  .active-table-item, .pending-table-item {
+    padding: 2px 8px;
+    margin-bottom: 4px;
+    border-radius: 6px;
+    gap: 4px;
+  }
+  
+  /* Status indicator (optional) */
+  .active-table-item::after{
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .pending-table-item::after {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+/* Column 1: Active (Busy) Tables */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    .section {
+        margin-bottom: 7px;
+    }
+
+    /* Section title */
+    .section-title {
+        font-size: 1.2rem;
+        margin: 6px;
+        margin-left: 8px;
+
+    }
+    .tables-grid {
+        grid-template-columns: repeat(8, 1fr); /* Adjust to 4 per row on smaller screens */
+        max-width: 100%;
+        gap: 8px;
+        min-height: 90px; /* Maintain alignment even for fewer tables */
+        margin-left: 10px; /* Align the grid to the left */
+        margin-right: 10px; /* Align the grid to the left */
+    }
+
+    .table-box {
+        width: 65px;
+        height: 65px;
+    }
+
+  .table-search-container {
+    display: block !important;
+  }
+
+}
+
+/* Responsive Adjustments for 300px screens */
+@media (max-width: 767px) {
+
+
+    /* Column 1: Active (Busy) Tables */
+    .active-table, .pending-table {
+        display: none;
+    }
+    /* Column 1: Active (Busy) Tables */
+
+    .section {
+        margin-bottom: 5px; /* Reduced margin */
+    }
+
+    /* Section title - smaller font and tighter spacing */
+    .section-title {
+        font-size: 1rem; /* Smaller font */
+        margin-bottom: 8px; /* Less space below title */
+        margin-left: 5px; /* Reduced left margin */
+    }
+
+    /* Adjust grid for very small screens - 2 columns */
+    .tables-grid {
+        grid-template-columns: repeat(4, 1fr); /* Only 2 tables per row */
+        gap: 6px; /* Smaller gap between items */
+        min-height: auto; /* Let height adjust naturally */
+        margin-left: 5px; /* Tighter side margins */
+        margin-right: 5px;
+    }
+
+    /* Smaller table boxes to fit 2 per row */
+    .table-box {
+        width: 58px; /* Smaller width */
+        height: 58px; /* Smaller height */
+        font-size: 0.8rem; /* Optional: Reduce text size inside */
+    }
+
+    .table-number {
+      margin-bottom: 1px;
+  }
+  .table-search-container {
+    display: block !important;
+  }
+}

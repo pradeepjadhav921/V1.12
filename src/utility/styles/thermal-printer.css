@@ -1,0 +1,92 @@
+@media print {
+    body {
+      margin: 0;
+      padding: 0;
+      font-size: 14px; /* Font size adjusted for better readability on 80mm paper */
+      line-height: 1.4;
+    }
+  
+    .pos-container {
+      display: block;
+      padding: 10px 15px; /* Add padding to the left and right */
+      margin: 0;
+      width: 100%;
+      max-width: 80mm; /* Ensure content fits within 80mm width */
+    }
+  
+    .order-summary {
+      margin-top: 10px;
+    }
+  
+    .menu-item, .order-item {
+      margin: 5px 0;
+      padding: 5px 0;
+      font-size: 14px; /* Slightly smaller font size to fit on 80mm paper */
+      word-wrap: break-word; /* Ensure text wraps properly */
+    }
+  
+    .order-totals p, .order-summary p {
+      font-size: 14px; /* Adjust font size for totals */
+      margin: 5px 0;
+    }
+  
+    .order-header {
+      margin-bottom: 10px;
+      font-size: 16px; /* Larger font for headers */
+      text-align: center; /* Center align the header */
+    }
+  
+    .quantity-controls {
+      display: inline-block;
+      margin: 0 10px;
+    }
+  
+    /* Remove unnecessary buttons and controls */
+    .remove-btn, .clear-btn, .payment-btn {
+      display: none;
+    }
+  
+    /* Minimize space between items */
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  
+    /* Adjust margins for printing */
+    .pos-header, .search-bars-container, .pos-categories {
+      display: none; /* Hide header and other irrelevant sections */
+    }
+  
+    /* If you have images, scale them down */
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+  
+    /* Adjust the footer or totals section for compact display */
+    .order-totals {
+      margin-top: 10px;
+      padding-top: 5px;
+      border-top: 1px solid #000;
+      font-size: 14px;
+    }
+  
+    .menu-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+  
+    .menu-item-card {
+      width: 100%; /* Ensure each item takes full width */
+      font-size: 14px;
+      padding: 5px 0;
+    }
+  
+    /* Avoid line overflow */
+    .order-summary, .order-item {
+      word-break: break-all;
+    }
+  }
+  
