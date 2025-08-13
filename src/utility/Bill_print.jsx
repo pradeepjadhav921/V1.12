@@ -224,6 +224,9 @@ export const BillPrint = {
       // Safely get hotel data from localStorage with fallbacks
       const { name, address, phone, email, logo, gstin, footer, license, upi_id, tax, bill_printer_settings, kot_printer_settings } = BillPrint.getBusinessInfo();
 
+
+      console.log("orderData in generateKitchenTicketHTML",orderData)
+      console.log("orderData in generateKitchenTicketHTML",itemsArray)
       // Function to get current time in Kolkata timezone
       function getCurrentTimeInKolkata() {
           try {

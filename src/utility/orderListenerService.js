@@ -123,6 +123,21 @@ export function startOrderListener() {
   });
 
 
+
+  window.addEventListener('orderAccepted', (event) => {
+  const { popupId, orderData } = event.detail;
+  console.log('Order accepted from window listener:', orderData);
+   handleOrderUpdate(orderData.data);
+
+   console.log(orderData.data)
+  
+  // Process the accepted order
+  //processAcceptedOrder(orderData);
+  
+  // You can also call your existing acceptorder function
+  // acceptorder(popupId, orderData);
+});
+
   
   const connectWebSocket = () => {
     // Check if a connection already exists and is open
@@ -165,8 +180,27 @@ export function startOrderListener() {
           if (role === 'cashier') {
             showNotification(`New order received for ${orderData.section}-${orderData.table}`);
           }
-          
-          handleOrderUpdate(orderData);
+
+          // if(orderData.section=="online_order")
+          // {
+          // showOrderConfirmationPopup(orderData);
+          // return;
+
+          // }
+          if(orderData.section !== "online_order") {
+                handleOrderUpdate(orderData);
+            }
+         
+
+          console.log("orderData",orderData)
+
+         const [name, mobile, address] = orderData.table.split(',');
+
+         console.log(name);    // "Ganesh"
+        console.log(mobile);  // "1234567890"
+        console.log(address); // "Some Address"
+
+
 
           fetchTablesFromStorage();
           const newOrderEvent = new CustomEvent('new-order', {
@@ -174,6 +208,10 @@ export function startOrderListener() {
               section: orderData.section,
               table: orderData.table,
               data: orderData, // send the whole order if needed
+              total:orderData.total,
+              customer_name: name || '',
+              customer_mobile: mobile || '',
+              customer_address: address || ''
             }
           });
 
@@ -207,6 +245,101 @@ export function startOrderListener() {
     };
     return webSocket;
   };
+
+
+
+
+//   function showOrderConfirmationPopup(orderData) {
+//   // Create popup container
+//   const popup = document.createElement('div');
+//   popup.style.position = 'fixed';
+//   popup.style.top = '50%';
+//   popup.style.left = '50%';
+//   popup.style.transform = 'translate(-50%, -50%)';
+//   popup.style.backgroundColor = 'white';
+//   popup.style.padding = '20px';
+//   popup.style.borderRadius = '8px';
+//   popup.style.boxShadow = '0 4px 8px rgba(0,0,0,0.2)';
+//   popup.style.zIndex = '1000';
+//   popup.style.maxWidth = '500px';
+//   popup.style.width = '90%';
+
+//   // Create popup content
+//   popup.innerHTML = `
+//     <h3>New Online Order Received</h3>
+//     <p><strong>Order ID:</strong> ${orderData.order_id}</p>
+//     <p><strong>Customer:</strong> ${orderData.customer_name || 'N/A'}</p>
+//     <p><strong>Items:</strong></p>
+//     <ul>
+//       ${orderData.items.map(item => `<li>${item.name} (x${item.quantity}) - $${item.price}</li>`).join('')}
+//     </ul>
+//     <p><strong>Total:</strong> $${orderData.total || '0.00'}</p>
+//     <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+//       <button id="rejectOrderBtn" style="padding: 8px 16px; background-color: #ff4444; color: white; border: none; border-radius: 4px;">Reject</button>
+//       <button id="acceptOrderBtn" style="padding: 8px 16px; background-color: #00C851; color: white; border: none; border-radius: 4px;">Accept</button>
+//     </div>
+//   `;
+
+//   // Add event listeners
+//   popup.querySelector('#acceptOrderBtn').addEventListener('click', () => {
+//     // Handle order acceptance
+//     handleOrderAcceptance(orderData, true);
+//     document.body.removeChild(popup);
+//   });
+
+//   popup.querySelector('#rejectOrderBtn').addEventListener('click', () => {
+//     // Handle order rejection
+//     handleOrderAcceptance(orderData, false);
+//     document.body.removeChild(popup);
+//   });
+
+//   // Add overlay
+//   const overlay = document.createElement('div');
+//   overlay.style.position = 'fixed';
+//   overlay.style.top = '0';
+//   overlay.style.left = '0';
+//   overlay.style.width = '100%';
+//   overlay.style.height = '100%';
+//   overlay.style.backgroundColor = 'rgba(0,0,0,0.5)';
+//   overlay.style.zIndex = '999';
+
+//   // Append elements to body
+//   document.body.appendChild(overlay);
+//   document.body.appendChild(popup);
+
+//   // Close when clicking outside
+//   overlay.addEventListener('click', () => {
+//     document.body.removeChild(overlay);
+//     document.body.removeChild(popup);
+//   });
+// }
+
+// function handleOrderAcceptance(orderData, isAccepted) {
+//   // Send response to server
+//   fetch('/api/orders/confirm', {
+//     method: 'POST',
+//     headers: {
+//       'Content-Type': 'application/json',
+//     },
+//     body: JSON.stringify({
+//       orderId: orderData.order_id,
+//       status: isAccepted ? 'accepted' : 'rejected'
+//     })
+//   })
+//   .then(response => response.json())
+//   .then(data => {
+//     console.log('Order status updated:', data);
+//     if (isAccepted) {
+//       showNotification('Order accepted successfully');
+//     } else {
+//       showNotification('Order rejected');
+//     }
+//   })
+//   .catch(error => {
+//     console.error('Error updating order status:', error);
+//     showNotification('Failed to update order status');
+//   });
+// }
 
 
   function getISTDateTimeString() {
@@ -366,9 +499,16 @@ export function startOrderListener() {
   const handleOrderUpdate = (orderData) => {
     // console.log("kot_printing ",orderData)
     const consolidatedOrder = processOrder(orderData);
-    // const receiptHTML = generateReceiptHTMLKOT(orderData, consolidatedOrder.order_details);
-    const receiptHTML = BillPrint.generateKitchenTicketHTML(orderData, consolidatedOrder.order_details);
-    // console.log("sendinfg data to kot print ",receiptHTML)
+    //const receiptHTML = generateReceiptHTMLKOT(orderData, consolidatedOrder.order_details);
+    console.log("consolidatedOrder.order_details",consolidatedOrder.order_details)
+    console.log("consolidatedOrder.order_details",orderData)
+    
+    const receiptHTML = BillPrint.generateKitchenTicketHTML({
+      orderData: orderData, 
+      itemsArray: consolidatedOrder?.order_details || []
+    }
+      );
+    console.log("sendinfg data to kot print ",receiptHTML)
 
     try {
       if (window.electronAPI && typeof window.electronAPI.kot_printing === 'function') {
@@ -391,7 +531,17 @@ export function startOrderListener() {
 
    
 
-    const storageKey = `table-${orderData.section}-${orderData.table}-bill`;
+  const getTableIdentifier = (orderData) => {
+  // For online orders, extract first part before comma
+  const tableNumber = orderData.section === "online_order" 
+    ? orderData.table.split(',')[0].trim() 
+    : orderData.table;
+  
+  return `table-${orderData.section}-${tableNumber}-bill`;
+};
+
+// Usage:
+const storageKey = getTableIdentifier(orderData);
     const currentBill = JSON.parse(localStorage.getItem(storageKey)) || [];
     
     const updatedBill = [
@@ -413,13 +563,19 @@ export function startOrderListener() {
 
     const tableTotalsKey = 'tableTotals';
     const currentTableTotals = JSON.parse(localStorage.getItem(tableTotalsKey)) || {};
-    const tableIdentifier = `${orderData.section}-${orderData.table}`;
+   const tableIdentifier = orderData.section === "online_order"
+  ? `${orderData.section}-${orderData.table.split(',')[0].trim()}`
+  : `${orderData.section}-${orderData.table}`;
     // console.log('before tableTotals',tableIdentifier,currentTableTotals)
     const updatedTableTotals = {
       ...currentTableTotals,
       [tableIdentifier]: {
         section: orderData.section,
-        tableNumber: orderData.table,
+        tableNumber: orderData.section === "online_order" 
+          ? (orderData.table.includes(',') 
+            ? orderData.table.split(',')[0] 
+            : orderData.table)  // Fallback if no comma exists
+          : orderData.table,
         total: tableTotal,
         status: "busy",
         lastUpdated: getISTDateTimeString()

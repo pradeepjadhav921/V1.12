@@ -240,6 +240,265 @@ useEffect(() => {
   }, []);
 
 
+useEffect(() => {
+  // Add this event listener when your application initializes
+window.addEventListener('new-order', (event) => {
+  const orderData = event.detail;
+  
+  if (orderData.section === "online_order") {
+    showOnlineOrderPopup(orderData);
+
+    try{    
+    console.log("going to playsound")
+
+        window.electronAPI.Notification1(); 
+    }catch
+    {
+
+    }   
+  }
+});
+
+});
+
+
+
+
+// window.removeOrderPopup=function(popupId,mobile) {
+//   const popup = document.getElementById(popupId);
+//   if (popup) document.body.removeChild(popup);
+
+//   const hotel_name = localStorage.getItem("hotel_name");
+//   const role = localStorage.getItem("role");
+
+//   const ws = new WebSocket(`wss://server1.nextorbitals.in/settlement?hotel_name=${hotel_name}&role=${role}`);
+
+//           const wsdata = JSON.stringify({
+//                 id: 1,
+//                 hotel_name,
+//                 section: "online_order",
+//                 tableNumber:mobile,
+//                 action: "rejected due to ",
+//                 message: "Settle the table",
+               
+//               })
+
+//   ws.onopen = () => {
+//                 console.log("WebSocket connected, sending data");
+//                 //clearTimeout(timeout); // Cancel the timeout
+//                 ws.send(wsdata);
+//                 ws.close();
+                
+//               };
+
+// }
+
+
+window.removeOrderPopup = function(popupId, mobile) {
+  // First remove the order popup
+  const popup = document.getElementById(popupId);
+  if (popup) document.body.removeChild(popup);
+
+  // Create a reason input popup
+  const reasonPopup = document.createElement('div');
+  reasonPopup.style.position = 'fixed';
+  reasonPopup.style.top = '50%';
+  reasonPopup.style.left = '50%';
+  reasonPopup.style.transform = 'translate(-50%, -50%)';
+  reasonPopup.style.backgroundColor = 'white';
+  reasonPopup.style.padding = '20px';
+  reasonPopup.style.borderRadius = '8px';
+  reasonPopup.style.boxShadow = '0 4px 8px rgba(0,0,0,0.2)';
+  reasonPopup.style.zIndex = '1001';
+  reasonPopup.style.width = '300px';
+
+  reasonPopup.innerHTML = `
+    <h4 style="margin-top: 0;">Reason for Rejection</h4>
+    <textarea id="rejection-reason" style="width: 100%; height: 80px; margin-bottom: 10px;" placeholder="Enter reason..."></textarea>
+    <div style="display: flex; gap: 10px;">
+      <button id="cancel-rejection" style="flex:1; padding: 8px; border: 1px solid #ccc; border-radius: 4px; cursor: pointer;">Cancel</button>
+      <button id="confirm-rejection" style="flex:1; background-color: #ff4444; color: white; padding: 8px; border: none; border-radius: 4px; cursor: pointer;autofocus">Submit</button>
+    </div>
+  `;
+
+  document.body.appendChild(reasonPopup);
+
+  // Handle cancel button
+  document.getElementById('cancel-rejection').addEventListener('click', () => {
+    document.body.removeChild(reasonPopup);
+  });
+
+  // Handle confirm button
+  document.getElementById('confirm-rejection').addEventListener('click', () => {
+    const reason = document.getElementById('rejection-reason').value.trim();
+    sendRejection(mobile, reason);
+    document.body.removeChild(reasonPopup);
+  });
+
+  // Function to send the rejection
+  function sendRejection(mobile, reason) {
+    const hotel_name = localStorage.getItem("hotel_name");
+    const role = localStorage.getItem("role");
+
+    const ws = new WebSocket(`wss://server1.nextorbitals.in/settlement?hotel_name=${hotel_name}&role=${role}`);
+
+    const wsdata = JSON.stringify({
+          id: 1,
+          hotel_name,
+          section: "online_order",
+          tableNumber: mobile,
+          action: reason ? `rejected due to ${reason}` : "rejected - no reason provided",
+          message:"Settle the table",
+        });
+
+        
+
+    ws.onopen = () => {
+      console.log("WebSocket connected, sending rejection");
+      ws.send(wsdata);
+      ws.close();
+    };
+
+    ws.onerror = (error) => {
+      console.error("WebSocket error:", error);
+    };
+  }
+};
+
+window.acceptorder=function(popupId,mobile) {
+  const popup = document.getElementById(popupId);
+  if (popup) document.body.removeChild(popup);
+
+  const hotel_name = localStorage.getItem("hotel_name");
+  const role = localStorage.getItem("role");
+
+ 
+
+  const ws = new WebSocket(`wss://server1.nextorbitals.in/settlement?hotel_name=${hotel_name}&role=${role}`);
+
+          const wsdata = JSON.stringify({
+                id: 1,
+                hotel_name,
+                section: "online_order",
+                tableNumber:mobile,
+                action: "Accepted",
+                message: "Settle the table",
+               
+              })
+
+  ws.onopen = () => {
+                console.log("WebSocket connected, sending data");
+                //clearTimeout(timeout); // Cancel the timeout
+                ws.send(wsdata);
+                ws.close();
+                
+              };
+
+}
+
+
+
+
+function showOnlineOrderPopup(orderData) {
+  const popupId = `online-order-popup-${orderData.data.order_id}`;
+  console.log(orderData)
+  //const overlayId = `popup-overlay-${orderData.order_id}`;
+
+  // Skip if this exact popup already exists
+  if (document.getElementById(popupId)) return;
+
+  // Create popup
+const popup = document.createElement('div');
+popup.id = popupId;
+popup.style.position = 'fixed';
+popup.style.bottom = `${20 + document.querySelectorAll('[id^="online-order-popup"]').length * 110}px`; // Stack upward with gap
+popup.style.right = '20px';
+popup.style.backgroundColor = 'white';
+popup.style.padding = '20px';
+popup.style.borderRadius = '8px';
+popup.style.boxShadow = '0 4px 8px rgba(0,0,0,0.2)';
+popup.style.zIndex = '1000';
+popup.style.maxWidth = '320px';
+popup.style.width = '90%';
+popup.style.transition = 'all 0.3s ease-in-out';
+
+
+
+
+// Step 1: Group items and calculate total
+const itemMap = {};
+let totalAmount = 0;
+
+orderData.data.order_details.forEach(item => {
+  const key = item.submenu;
+  const price = parseFloat(item.price || 0); // Make sure price is a number
+
+  if (itemMap[key]) {
+    itemMap[key].qty += 1;
+    itemMap[key].total += price;
+  } else {
+    itemMap[key] = {
+      submenu: key,
+      qty: 1,
+      price: price,
+      total: price
+    };
+  }
+
+  totalAmount += price;
+});
+
+const itemListHTML = Object.values(itemMap)
+  .map(item => `<li>${item.submenu} x ${item.qty} = ₹${item.total}</li>`)
+  .join('');
+
+
+  popup.innerHTML = `
+    <h4 style="margin-top: 0;">Order #${orderData.data.order_id}</h4>
+    ${orderData.customer_name ? `<p><strong>Customer:</strong> ${orderData.customer_name}</p>` : ''}
+    ${orderData.customer_mobile ? `<p><strong>Phone:</strong> ${orderData.customer_mobile}</p>` : ''}
+    ${orderData.customer_address ? `<p><strong>Address:</strong> ${orderData.customer_address}</p>` : ''}
+    <div style="max-height: 150px; overflow-y: auto; border: 1px solid #eee; padding: 10px; margin-bottom: 10px;">
+      <p style="margin: 0 0 5px 0; font-weight: bold;">Items:</p>
+        <ul style="padding-left: 20px; margin: 0;">
+        ${itemListHTML}
+      </ul>
+    </div>
+    <p style="text-align: right;"><strong>Total:</strong> ₹${totalAmount?.toFixed(2) || '0.00'}</p>
+    <div style="display: flex; gap: 10px; margin-top: 10px;">
+      <button style="flex:1; background-color: #ff4444; color: white; padding: 8px; border: none; border-radius: 4px; cursor: pointer;" onclick="removeOrderPopup('${popupId}', '${orderData.customer_mobile}')">Reject</button>
+       <button id="accept-${popupId}" style="flex:1; background-color: #42ef08e2; color: white; padding: 8px; border: none; border-radius: 4px; cursor: pointer;" onclick="acceptorder('${popupId}','${orderData.customer_mobile}')">Accept</button>
+    </div>
+  `;
+
+  document.body.appendChild(popup);
+
+  // Then after appending the popup, add:
+document.getElementById(`accept-${popupId}`).addEventListener('click', () => {
+  //acceptorder(popupId, orderData);
+
+  console.log("from listner ",orderData)
+
+  window.dispatchEvent(new CustomEvent('orderAccepted', {
+    detail: {
+      popupId: popupId,
+      orderData: orderData
+    }
+  }));
+
+  
+});
+}
+
+
+
+const orderQueue = [];
+let isPopupActive = false;
+
+
+
+
+
 
   useEffect(() => {
     const handleOrderUpdate = (e) => {
